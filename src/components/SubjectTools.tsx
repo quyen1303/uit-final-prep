@@ -6,244 +6,14 @@ import {
   Calculator,
   CheckCircle2,
   ChevronRight,
-  Play,
-  RotateCcw,
   Sparkles,
 } from 'lucide-react';
 import { SubjectId } from '@/types/course';
 import { MathFormula, RichText } from './RichText';
 import { CodeBlock } from './CodeBlock';
 
-// ---------------- IT001: Step-by-Step C++ Trap Tracer ----------------
-interface TraceScenario {
-  id: string;
-  title: string;
-  badge: string;
-  lines: string[];
-  steps: {
-    lineIndex: number;
-    vars: Record<string, string>;
-    output: string;
-    note: string;
-  }[];
-}
-
-const IT001_SCENARIOS: TraceScenario[] = [
-  {
-    id: 'short-circuit',
-    title: 'Bẫy Ngắn Mạch (|| & &&)',
-    badge: '100% hay ra Câu 1–2',
-    lines: [
-      'int x = 3, y = 0;',
-      'if (!y || ++x > 10)',
-      '    cout << x;',
-      'if (y && x++)',
-      '    cout << "OK";',
-      'cout << "-" << x;',
-    ],
-    steps: [
-      { lineIndex: 0, vars: { x: '3', y: '0' }, output: '', note: 'Khởi tạo x = 3, y = 0.' },
-      {
-        lineIndex: 1,
-        vars: { x: '3', y: '0' },
-        output: '',
-        note: '!y là true (vì y = 0). Toán tử || NGẮN MẠCH ngay → ++x KHÔNG chạy! x vẫn là 3.',
-      },
-      { lineIndex: 2, vars: { x: '3', y: '0' }, output: '3', note: 'Điều kiện if đúng nên in x = 3.' },
-      {
-        lineIndex: 3,
-        vars: { x: '3', y: '0' },
-        output: '3',
-        note: 'y = 0 (false). Toán tử && NGẮN MẠCH ngay → x++ KHÔNG chạy! Nhảy qua dòng 5.',
-      },
-      { lineIndex: 5, vars: { x: '3', y: '0' }, output: '3-3', note: 'In "-3". Kết quả cuối cùng: 3-3 (x chưa từng tăng!).' },
-    ],
-  },
-  {
-    id: 'fall-through',
-    title: 'Bẫy Switch thiếu Break',
-    badge: 'Bẫy Câu 3 kinh điển',
-    lines: [
-      'int x = 13, y = 4;',
-      'switch (x % y) {',
-      '    case 0: y--;',
-      '    case 1: x -= y;',
-      '    case 2: y /= 2;',
-      '    case 3: x %= 3;',
-      '}',
-      'cout << y << x;',
-    ],
-    steps: [
-      { lineIndex: 0, vars: { x: '13', y: '4', 'x%y': '-' }, output: '', note: 'Khởi tạo x = 13, y = 4.' },
-      { lineIndex: 1, vars: { x: '13', y: '4', 'x%y': '1' }, output: '', note: '13 % 4 = 1 → Nhảy thẳng vào case 1.' },
-      { lineIndex: 3, vars: { x: '9', y: '4', 'x%y': '1' }, output: '', note: 'case 1: x = 13 - 4 = 9. KHÔNG có break → trôi xuống case 2!' },
-      { lineIndex: 4, vars: { x: '9', y: '2', 'x%y': '1' }, output: '', note: 'case 2: y = 4 / 2 = 2. KHÔNG có break → trôi xuống case 3!' },
-      { lineIndex: 5, vars: { x: '0', y: '2', 'x%y': '1' }, output: '', note: 'case 3: x = 9 % 3 = 0. Hết switch.' },
-      { lineIndex: 7, vars: { x: '0', y: '2', 'x%y': '1' }, output: '20', note: 'In liền y rồi x → 20.' },
-    ],
-  },
-  {
-    id: 'pointer-arr',
-    title: 'Bẫy Con trỏ *p++ vs (*p)++',
-    badge: 'Bẫy Câu 13–14',
-    lines: [
-      'int a[3] = {10, 20, 30};',
-      'int *p = a;',
-      'int u = *p++;',
-      'int v = (*p)++;',
-      'cout << u << " " << v << " " << a[1];',
-    ],
-    steps: [
-      { lineIndex: 0, vars: { 'a[0..2]': '[10, 20, 30]', p: '-', u: '-', v: '-' }, output: '', note: 'Tạo mảng a gồm 3 phần tử.' },
-      { lineIndex: 1, vars: { 'a[0..2]': '[10, 20, 30]', p: '&a[0] (10)', u: '-', v: '-' }, output: '', note: 'Con trỏ p trỏ vào phần tử đầu tiên a[0].' },
-      {
-        lineIndex: 2,
-        vars: { 'a[0..2]': '[10, 20, 30]', p: '&a[1] (20)', u: '10', v: '-' },
-        output: '',
-        note: '*p++ = *(p++): lấy giá trị *p (10) gán cho u, rồi DỜI p sang a[1]!',
-      },
-      {
-        lineIndex: 3,
-        vars: { 'a[0..2]': '[10, 21, 30]', p: '&a[1] (21)', u: '10', v: '20' },
-        output: '',
-        note: '(*p)++: lấy giá trị a[1] (20) gán cho v, rồi TĂNG GIÁ TRỊ a[1] lên 21 (p vẫn trỏ a[1]).',
-      },
-      {
-        lineIndex: 4,
-        vars: { 'a[0..2]': '[10, 21, 30]', p: '&a[1] (21)', u: '10', v: '20' },
-        output: '10 20 21',
-        note: 'Output chính xác: 10 20 21!',
-      },
-    ],
-  },
-];
-
-function IT001TracerTool() {
-  const [scenarioId, setScenarioId] = useState(IT001_SCENARIOS[0].id);
-  const [stepIdx, setStepIdx] = useState(0);
-
-  const scenario = IT001_SCENARIOS.find((s) => s.id === scenarioId) ?? IT001_SCENARIOS[0];
-  const current = scenario.steps[stepIdx];
-
-  const handleSelect = (id: string) => {
-    setScenarioId(id);
-    setStepIdx(0);
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        {IT001_SCENARIOS.map((sc) => (
-          <button
-            key={sc.id}
-            type="button"
-            onClick={() => handleSelect(sc.id)}
-            className={`rounded-xl border px-3.5 py-2 text-left text-xs font-semibold transition ${
-              sc.id === scenarioId
-                ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
-            }`}
-          >
-            <div>{sc.title}</div>
-            <div className={`text-[10px] ${sc.id === scenarioId ? 'text-blue-100' : 'text-slate-400'}`}>
-              {sc.badge}
-            </div>
-          </button>
-        ))}
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
-          <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2.5 text-xs text-slate-300">
-            <span className="font-mono font-semibold">trace_simulator.cpp</span>
-            <span className="text-sky-400">
-              Bước {stepIdx + 1}/{scenario.steps.length}
-            </span>
-          </div>
-          <div className="p-3 font-mono text-xs leading-7">
-            {scenario.lines.map((line, i) => {
-              const active = i === current.lineIndex;
-              return (
-                <div
-                  key={i}
-                  className={`flex items-center rounded px-2 transition ${
-                    active ? 'bg-blue-600/30 text-white ring-1 ring-blue-500/70' : 'text-slate-300'
-                  }`}
-                >
-                  <span className="w-6 select-none text-slate-500">{i + 1}</span>
-                  <span className="w-4 select-none text-amber-400">{active ? '▶' : ''}</span>
-                  <span className="whitespace-pre">{line}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Bảng giá trị biến (Phong cách BHT CNPM)
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {Object.entries(current.vars).map(([k, v]) => (
-                <div
-                  key={k}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-950"
-                >
-                  <div className="font-mono text-[11px] text-slate-500">{k}</div>
-                  <div className="font-mono text-sm font-bold text-blue-600 dark:text-sky-400">{v}</div>
-                </div>
-              ))}
-            </div>
-
-            <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-3 text-sm text-slate-800 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-slate-200">
-              <span className="font-semibold text-blue-700 dark:text-sky-300">Giải thích bước này: </span>
-              {current.note}
-            </div>
-
-            <div className="rounded-lg bg-slate-950 px-3.5 py-2.5 font-mono text-xs text-emerald-400">
-              <span className="text-slate-500">Output: </span>
-              {current.output || <span className="italic text-slate-600">(chưa in gì)</span>}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setStepIdx(0)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Chạy lại
-            </button>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={stepIdx === 0}
-                onClick={() => setStepIdx((s) => Math.max(0, s - 1))}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
-              >
-                Lùi
-              </button>
-              <button
-                type="button"
-                disabled={stepIdx >= scenario.steps.length - 1}
-                onClick={() => setStepIdx((s) => Math.min(scenario.steps.length - 1, s + 1))}
-                className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-40"
-              >
-                <Play className="h-3.5 w-3.5" />
-                Bước tiếp theo
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ---------------- IT002: OOP Virtual & Destructor Simulator ----------------
-function IT002PolymorphismTool() {
+// ---------------- OOP: Virtual & Destructor Simulator ----------------
+function OOPPolymorphismTool() {
   const [virtualMethod, setVirtualMethod] = useState(true);
   const [virtualDtor, setVirtualDtor] = useState(true);
   const [useBasePointer, setUseBasePointer] = useState(true);
@@ -340,7 +110,7 @@ ${useBasePointer ? '    Base *p = new Derived();\n    p->show();\n    delete p;'
         <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="space-y-2.5">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Thứ tự thực thi & Kết quả in ra màn hình
+              Thứ tự thực thi &amp; Kết quả in ra màn hình
             </div>
             <div className="rounded-lg bg-slate-950 p-3 font-mono text-xs text-emerald-400">
               {outputTokens.map((t) => t.text).join(' ')}
@@ -364,7 +134,7 @@ ${useBasePointer ? '    Base *p = new Derived();\n    p->show();\n    delete p;'
           {useBasePointer && !virtualDtor && (
             <div className="flex items-center gap-2 rounded-lg border border-rose-300 bg-rose-50 p-3 text-xs font-semibold text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
               <AlertTriangle className="h-4 w-4 shrink-0" />
-              Cảnh báo đề UIT: Đây chính là bẫy Câu 1 năm 2023–2024 — quên `virtual ~Base()` khiến `~Derived()` KHÔNG được gọi!
+              Bẫy Câu 1 đề UIT: Quên `virtual ~Base()` khiến `~Derived()` bị bỏ qua hoàn toàn!
             </div>
           )}
         </div>
@@ -373,15 +143,13 @@ ${useBasePointer ? '    Base *p = new Derived();\n    p->show();\n    delete p;'
   );
 }
 
-// ---------------- MA006: ODE Order 2 & Hessian Extremum Solver ----------------
-function MA006SolverTool() {
-  // Part 1: y'' + p y' + q y = e^(alpha x) P_deg(x)
+// ---------------- Giải tích: ODE Order 2 & Hessian Solver ----------------
+function GiaiTichSolverTool() {
   const [p, setP] = useState(-3);
   const [q, setQ] = useState(2);
   const [alpha, setAlpha] = useState(1);
   const [deg, setDeg] = useState(1);
 
-  // Part 2: Hessian
   const [hA, setHA] = useState(6);
   const [hB, setHB] = useState(-3);
   const [hC, setHC] = useState(6);
@@ -418,7 +186,7 @@ function MA006SolverTool() {
     const expStr = alpha === 0 ? '' : alpha === 1 ? 'e^{x}' : `e^{${alpha}x}`;
     const yStar = `y^* = ${xs}${polyStr}${expStr}`;
 
-    return { disc, charText, y0, mult, yStar };
+    return { charText, y0, mult, yStar };
   }, [p, q, alpha, deg]);
 
   const hessianDelta = hA * hC - hB * hB;
@@ -429,7 +197,7 @@ function MA006SolverTool() {
         : { label: 'CỰC ĐẠI (Local Maximum)', color: 'text-blue-600 dark:text-sky-400' }
       : hessianDelta < 0
       ? { label: 'KHÔNG LÀ CỰC TRỊ (Điểm Yên Ngựa)', color: 'text-rose-600 dark:text-rose-400' }
-      : { label: 'CHƯA KẾT LUẬN ĐƯỢC (Δ = 0 — xét theo định nghĩa)', color: 'text-amber-600 dark:text-amber-400' };
+      : { label: 'CHƯA KẾT LUẬN ĐƯỢC (Δ = 0)', color: 'text-amber-600 dark:text-amber-400' };
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -444,38 +212,19 @@ function MA006SolverTool() {
         <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
           <label className="space-y-1">
             <span className="font-semibold text-slate-600 dark:text-slate-400">Hệ số p</span>
-            <input
-              type="number"
-              value={p}
-              onChange={(e) => setP(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950"
-            />
+            <input type="number" value={p} onChange={(e) => setP(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950" />
           </label>
           <label className="space-y-1">
             <span className="font-semibold text-slate-600 dark:text-slate-400">Hệ số q</span>
-            <input
-              type="number"
-              value={q}
-              onChange={(e) => setQ(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950"
-            />
+            <input type="number" value={q} onChange={(e) => setQ(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950" />
           </label>
           <label className="space-y-1">
             <span className="font-semibold text-slate-600 dark:text-slate-400">Số mũ α</span>
-            <input
-              type="number"
-              value={alpha}
-              onChange={(e) => setAlpha(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950"
-            />
+            <input type="number" value={alpha} onChange={(e) => setAlpha(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950" />
           </label>
           <label className="space-y-1">
-            <span className="font-semibold text-slate-600 dark:text-slate-400">Bậc đa thức n</span>
-            <select
-              value={deg}
-              onChange={(e) => setDeg(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950"
-            >
+            <span className="font-semibold text-slate-600 dark:text-slate-400">Bậc n</span>
+            <select value={deg} onChange={(e) => setDeg(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950">
               <option value={0}>0 (Hằng số)</option>
               <option value={1}>1 (Ax + B)</option>
               <option value={2}>2 (Ax² + Bx + C)</option>
@@ -487,22 +236,14 @@ function MA006SolverTool() {
           <div className="text-slate-700 dark:text-slate-200">
             <RichText text={`**PT đặc trưng:** $k^2 + (${p})k + (${q}) = 0$ → ${odeAnalysis.charText}`} />
           </div>
-          <div>
-            <span className="font-semibold text-slate-700 dark:text-slate-200">Nghiệm thuần nhất:</span>
-            <MathFormula math={odeAnalysis.y0} display />
-          </div>
+          <MathFormula math={odeAnalysis.y0} display />
           <div className="flex items-center justify-between rounded-lg bg-white/80 px-3 py-2 dark:bg-slate-900/80">
-            <span className="font-semibold text-emerald-700 dark:text-emerald-300">
-              Độ bội cộng hưởng: s = {odeAnalysis.mult}
-            </span>
+            <span className="font-semibold text-emerald-700 dark:text-emerald-300">Độ bội cộng hưởng: s = {odeAnalysis.mult}</span>
             <span className="text-[11px] text-slate-500">
               {odeAnalysis.mult === 0 ? 'α không trùng nghiệm' : odeAnalysis.mult === 1 ? 'α trùng nghiệm ĐƠN!' : 'α trùng nghiệm KÉP!'}
             </span>
           </div>
-          <div>
-            <span className="font-semibold text-slate-700 dark:text-slate-200">Dạng nghiệm riêng cần chọn:</span>
-            <MathFormula math={odeAnalysis.yStar} display />
-          </div>
+          <MathFormula math={odeAnalysis.yStar} display />
         </div>
       </div>
 
@@ -512,54 +253,34 @@ function MA006SolverTool() {
           <span>Kiểm tra nhanh Cực trị Hàm 2 biến (Hessian)</span>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Nhập giá trị đạo hàm riêng cấp 2 tại điểm dừng M₀ để tính nhanh Δ = AC − B² và kết luận:
+          Nhập giá trị đạo hàm riêng cấp 2 tại điểm dừng M₀ để tính nhanh Δ = AC − B²:
         </p>
         <div className="grid grid-cols-3 gap-3 text-xs">
           <label className="space-y-1">
             <span className="font-semibold text-slate-600 dark:text-slate-400">A = f&apos;&apos;xx</span>
-            <input
-              type="number"
-              value={hA}
-              onChange={(e) => setHA(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950"
-            />
+            <input type="number" value={hA} onChange={(e) => setHA(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950" />
           </label>
           <label className="space-y-1">
             <span className="font-semibold text-slate-600 dark:text-slate-400">B = f&apos;&apos;xy</span>
-            <input
-              type="number"
-              value={hB}
-              onChange={(e) => setHB(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950"
-            />
+            <input type="number" value={hB} onChange={(e) => setHB(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950" />
           </label>
           <label className="space-y-1">
             <span className="font-semibold text-slate-600 dark:text-slate-400">C = f&apos;&apos;yy</span>
-            <input
-              type="number"
-              value={hC}
-              onChange={(e) => setHC(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950"
-            />
+            <input type="number" value={hC} onChange={(e) => setHC(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono dark:border-slate-700 dark:bg-slate-950" />
           </label>
         </div>
 
         <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
           <MathFormula math={`\\Delta = AC - B^2 = (${hA})(${hC}) - (${hB})^2 = ${hessianDelta}`} display />
-          <div className={`text-center text-sm font-extrabold ${hessianVerdict.color}`}>
-            → {hessianVerdict.label}
-          </div>
-          <div className="pt-2 text-[11px] text-slate-500">
-            Mẹo UIT Knowledge: Δ &gt; 0 mới có cực trị. Khi đó A &gt; 0 (hướng lên) là Cực tiểu, A &lt; 0 (úp xuống) là Cực đại!
-          </div>
+          <div className={`text-center text-sm font-extrabold ${hessianVerdict.color}`}>→ {hessianVerdict.label}</div>
         </div>
       </div>
     </div>
   );
 }
 
-// ---------------- MA005: Z/T Decision Tree + CI/Hypothesis + Linear Regression ----------------
-function MA005StatsTool() {
+// ---------------- XSTK: Z/T Decision Tree + Regression Casio ----------------
+function XSTKSolverTool() {
   const [target, setTarget] = useState<'mean' | 'prop'>('mean');
   const [knowSigma, setKnowSigma] = useState(false);
   const [nVal, setNVal] = useState(64);
@@ -616,12 +337,7 @@ function MA005StatsTool() {
     const se = sVal / Math.sqrt(safeN);
     const eps = zCrit * se;
     const stat = se > 0 ? (xbar - mu0) / se : 0;
-    return {
-      low: (xbar - eps).toFixed(4),
-      high: (xbar + eps).toFixed(4),
-      eps: eps.toFixed(4),
-      stat: stat.toFixed(4),
-    };
+    return { low: (xbar - eps).toFixed(4), high: (xbar + eps).toFixed(4), eps: eps.toFixed(4), stat: stat.toFixed(4) };
   }, [nVal, sVal, xbar, mu0, zCrit]);
 
   const regResult = useMemo(() => {
@@ -641,13 +357,11 @@ function MA005StatsTool() {
     const b = (n * sxy - sx * sy) / denomX;
     const a = sy / n - b * (sx / n);
     const r = denomY > 0 ? (n * sxy - sx * sy) / Math.sqrt(denomX * denomY) : 0;
-    const yHat = a + b * xPred;
-    return { n, sx, sy, sxx, syy, sxy, xbar: sx / n, ybar: sy / n, a, b, r, yHat };
+    return { n, sx, sy, sxx, syy, sxy, a, b, r, yHat: a + b * xPred };
   }, [regInput, xPred]);
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      {/* Decision Tree + Quick Mean Estimator */}
       <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
@@ -660,26 +374,10 @@ function MA005StatsTool() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setTarget('mean')}
-            className={`rounded-lg border px-3 py-2 font-semibold ${
-              target === 'mean'
-                ? 'border-amber-500 bg-amber-500 text-white'
-                : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300'
-            }`}
-          >
+          <button type="button" onClick={() => setTarget('mean')} className={`rounded-lg border px-3 py-2 font-semibold ${target === 'mean' ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300'}`}>
             Trung bình (μ)
           </button>
-          <button
-            type="button"
-            onClick={() => setTarget('prop')}
-            className={`rounded-lg border px-3 py-2 font-semibold ${
-              target === 'prop'
-                ? 'border-amber-500 bg-amber-500 text-white'
-                : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300'
-            }`}
-          >
+          <button type="button" onClick={() => setTarget('prop')} className={`rounded-lg border px-3 py-2 font-semibold ${target === 'prop' ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300'}`}>
             Tỷ lệ (p)
           </button>
         </div>
@@ -687,31 +385,16 @@ function MA005StatsTool() {
         {target === 'mean' && (
           <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
             <label className="flex items-center gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-800">
-              <input
-                type="checkbox"
-                checked={knowSigma}
-                onChange={(e) => setKnowSigma(e.target.checked)}
-                className="accent-amber-600"
-              />
+              <input type="checkbox" checked={knowSigma} onChange={(e) => setKnowSigma(e.target.checked)} className="accent-amber-600" />
               <span className="font-semibold">Biết σ tổng thể?</span>
             </label>
             <label className="space-y-1">
               <span className="font-semibold text-slate-500">Cỡ mẫu n</span>
-              <input
-                type="number"
-                min={2}
-                value={nVal}
-                onChange={(e) => setNVal(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 font-mono dark:border-slate-700 dark:bg-slate-950"
-              />
+              <input type="number" min={2} value={nVal} onChange={(e) => setNVal(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 font-mono dark:border-slate-700 dark:bg-slate-950" />
             </label>
             <label className="space-y-1">
               <span className="font-semibold text-slate-500">Độ tin cậy</span>
-              <select
-                value={conf}
-                onChange={(e) => setConf(e.target.value as '90' | '95' | '99')}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 font-mono dark:border-slate-700 dark:bg-slate-950"
-              >
+              <select value={conf} onChange={(e) => setConf(e.target.value as '90' | '95' | '99')} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 font-mono dark:border-slate-700 dark:bg-slate-950">
                 <option value="90">90% (z=1.645)</option>
                 <option value="95">95% (z=1.96)</option>
                 <option value="99">99% (z=2.576)</option>
@@ -721,9 +404,7 @@ function MA005StatsTool() {
         )}
 
         <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 text-xs dark:border-amber-900/50 dark:bg-amber-950/20">
-          <div className="font-bold text-amber-800 dark:text-amber-300">
-            → Dùng: {formulaDecision.dist}
-          </div>
+          <div className="font-bold text-amber-800 dark:text-amber-300">→ Dùng: {formulaDecision.dist}</div>
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="rounded-lg bg-white/80 p-2 text-center dark:bg-slate-900/80">
               <div className="mb-1 text-[10px] font-semibold uppercase text-slate-500">Ước lượng khoảng</div>
@@ -739,7 +420,6 @@ function MA005StatsTool() {
 
         {target === 'mean' && (
           <div className="space-y-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-800">
-            <div className="font-bold text-slate-700 dark:text-slate-200">Tính nhanh số liệu kiểm tra (dùng Z):</div>
             <div className="grid grid-cols-3 gap-2">
               <label className="space-y-1">
                 <span className="text-slate-500">x̄ mẫu</span>
@@ -762,41 +442,28 @@ function MA005StatsTool() {
         )}
       </div>
 
-      {/* Linear Regression Calculator + Casio Guide */}
       <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
           <Calculator className="h-4 w-4 text-amber-600" />
-          <span>Máy tính Hồi quy tuyến tính & Casio fx-580VN X</span>
+          <span>Máy tính Hồi quy tuyến tính &amp; Casio fx-580VN X</span>
         </div>
-
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="space-y-1 text-xs sm:col-span-2">
             <span className="font-semibold text-slate-600 dark:text-slate-400">Nhập các cặp (x, y) — mỗi dòng 1 cặp:</span>
-            <textarea
-              rows={5}
-              value={regInput}
-              onChange={(e) => setRegInput(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white p-2.5 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
-            />
+            <textarea rows={5} value={regInput} onChange={(e) => setRegInput(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-2.5 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
           </label>
           <label className="space-y-1 text-xs">
             <span className="font-semibold text-slate-600 dark:text-slate-400">Dự báo tại x0:</span>
-            <input
-              type="number"
-              step="0.5"
-              value={xPred}
-              onChange={(e) => setXPred(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
-            />
+            <input type="number" step="0.5" value={xPred} onChange={(e) => setXPred(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
             <div className="mt-2 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-500 dark:bg-slate-950">
               <div className="font-bold text-slate-700 dark:text-slate-300">Casio 580VN X:</div>
               <code>MENU → 6 → 2</code><br />
-              <code>OPTN → 3</code> (a, b, r)
+              <code>OPTN → 3</code>
             </div>
           </label>
         </div>
 
-        {regResult ? (
+        {regResult && (
           <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-950">
             <div className="grid grid-cols-3 gap-2 font-mono text-[11px] text-slate-600 dark:text-slate-300">
               <div>n = {regResult.n}</div>
@@ -807,21 +474,13 @@ function MA005StatsTool() {
               <div>Σxy = {regResult.sxy.toFixed(2)}</div>
             </div>
             <div className="rounded-lg bg-white p-3 text-center dark:bg-slate-900">
-              <MathFormula
-                math={`\\hat{y} = ${regResult.a.toFixed(4)} ${regResult.b >= 0 ? '+' : ''} ${regResult.b.toFixed(4)}x \\qquad (r = ${regResult.r.toFixed(4)})`}
-              />
+              <MathFormula math={`\\hat{y} = ${regResult.a.toFixed(4)} ${regResult.b >= 0 ? '+' : ''} ${regResult.b.toFixed(4)}x \\qquad (r = ${regResult.r.toFixed(4)})`} />
             </div>
             <div className="flex items-center justify-between text-xs font-semibold">
-              <span className="text-slate-600 dark:text-slate-300">
-                Dự báo tại x = {xPred}:
-              </span>
-              <span className="font-mono text-sm font-bold text-amber-600 dark:text-amber-400">
-                ŷ = {regResult.yHat.toFixed(4)}
-              </span>
+              <span>Dự báo tại x = {xPred}:</span>
+              <span className="font-mono text-sm font-bold text-amber-600 dark:text-amber-400">ŷ = {regResult.yHat.toFixed(4)}</span>
             </div>
           </div>
-        ) : (
-          <div className="text-xs text-rose-500">Vui lòng nhập ít nhất 2 cặp số liệu (x, y) hợp lệ.</div>
         )}
       </div>
     </div>
@@ -833,12 +492,11 @@ export function SubjectTools({ subjectId }: { subjectId: SubjectId }) {
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
         <ChevronRight className="h-4 w-4 text-blue-600" />
-        <span>Công cụ tương tác thiết kế riêng cho dạng bài hay ra thi cuối kỳ tại UIT</span>
+        <span>Công cụ tương tác kiểm tra nhanh kết quả &amp; luyện trực quan</span>
       </div>
-      {subjectId === 'it001' && <IT001TracerTool />}
-      {subjectId === 'it002' && <IT002PolymorphismTool />}
-      {subjectId === 'ma006' && <MA006SolverTool />}
-      {subjectId === 'ma005' && <MA005StatsTool />}
+      {subjectId === 'oop' && <OOPPolymorphismTool />}
+      {subjectId === 'giai-tich' && <GiaiTichSolverTool />}
+      {subjectId === 'xac-suat-thong-ke' && <XSTKSolverTool />}
     </div>
   );
 }

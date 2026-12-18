@@ -4,9 +4,9 @@ import { AppProvider } from '@/components/AppProvider';
 import { Navbar } from '@/components/Navbar';
 
 export const metadata: Metadata = {
-  title: 'UIT Final Prep Hub — Ôn Thi Cuối Kỳ C++, OOP, Giải Tích & XSTK',
+  title: 'UIT Final Prep Hub — Giải Nguyên Đề Cuối Kỳ OOP (C++), Giải Tích & XSTK',
   description:
-    'Nền tảng ôn thi cuối kỳ chuẩn UIT cho 4 môn IT001, IT002, MA006, MA005 theo phong cách UIT Knowledge & Ban Học Tập Công Nghệ Phần Mềm - UIT, kèm phân tích quy luật ra đề 2021–2025.',
+    'Nguyên đề thi cuối kỳ chuẩn UIT kèm hướng dẫn giải từng li từng tí cho 3 môn OOP C++ (IT002), Giải tích (MA006), Xác suất Thống kê (MA005) và Cẩm nang C++ thực chiến để làm OOP.',
 };
 
 export default function RootLayout({
@@ -31,10 +31,10 @@ export default function RootLayout({
           <footer className="no-print mt-12 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
             <div className="mx-auto max-w-7xl px-4">
               <p className="font-semibold text-slate-700 dark:text-slate-300">
-                UIT Final Prep Hub · Tổng ôn cuối kỳ IT001 (C++), IT002 (OOP), MA006 (Giải tích), MA005 (XSTK)
+                UIT Final Prep Hub · Nguyên đề cuối kỳ &amp; Giải từng li từng tí: OOP C++ (IT002) · Giải tích (MA006) · XSTK (MA005)
               </p>
               <p className="mt-1">
-                Tham khảo phong cách giải đề &amp; tư duy ôn thi từ kênh YouTube{' '}
+                Phong cách nhận dạng đề &amp; trình bày theo{' '}
                 <strong className="text-slate-700 dark:text-slate-200">UIT Knowledge</strong> và{' '}
                 <strong className="text-slate-700 dark:text-slate-200">Ban Học Tập Công Nghệ Phần Mềm - UIT</strong>.
               </p>

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  BarChart3,
   BookOpen,
   Code2,
   Cpu,
@@ -12,18 +13,17 @@ import {
   Menu,
   Moon,
   Sigma,
-  BarChart3,
   Sun,
   X,
 } from 'lucide-react';
 import { useAppState } from './AppProvider';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Tổng quan & Quy luật', icon: GraduationCap },
-  { href: '/mon/it001', label: 'C++ (IT001)', icon: Code2 },
-  { href: '/mon/it002', label: 'OOP (IT002)', icon: Cpu },
-  { href: '/mon/ma006', label: 'Giải tích (MA006)', icon: Sigma },
-  { href: '/mon/ma005', label: 'XSTK (MA005)', icon: BarChart3 },
+  { href: '/', label: 'Tổng quan', icon: GraduationCap },
+  { href: '/cpp-cho-oop', label: 'C++ cho OOP', icon: Code2 },
+  { href: '/mon/oop', label: 'Đề OOP (IT002)', icon: Cpu },
+  { href: '/mon/giai-tich', label: 'Đề Giải tích (MA006)', icon: Sigma },
+  { href: '/mon/xac-suat-thong-ke', label: 'Đề XSTK (MA005)', icon: BarChart3 },
   { href: '/so-tay', label: 'Sổ tay A4', icon: FileSpreadsheet },
 ];
 
@@ -36,7 +36,7 @@ export function Navbar() {
     <header className="no-print sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-sm">
             <BookOpen className="h-5 w-5" />
           </div>
           <div>
@@ -45,11 +45,11 @@ export function Navbar() {
                 UIT Final Prep
               </span>
               <span className="rounded-md bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                Cuối kỳ
+                Giải từng li
               </span>
             </div>
             <p className="hidden text-[11px] text-slate-500 dark:text-slate-400 sm:block">
-              UIT Knowledge × BHT CNPM Style
+              OOP C++ · Giải tích · XSTK
             </p>
           </div>
         </Link>

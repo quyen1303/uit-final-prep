@@ -22,24 +22,22 @@ export default function CheatSheetPage() {
           <div className="flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5 text-amber-600" />
             <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
-              Sổ Tay Công Thức A4 & Checklist Tiến Độ Cuối Kỳ
+              Sổ Tay Công Thức A4 &amp; Checklist Tiến Độ (OOP · Giải tích · XSTK)
             </h1>
           </div>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Lọc riêng môn <strong>MA005 (XSTK)</strong> để in ra giấy A4 mang vào phòng thi (đề mở), hoặc xem tổng hợp cả 4 môn để ôn cấp tốc!
+            Lọc riêng môn <strong>MA005 (XSTK)</strong> để in A4 mang thẳng vào phòng thi (đề mở), hoặc ôn tổng hợp cả 3 môn cuối kỳ!
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700"
-          >
-            <Printer className="h-4 w-4" />
-            In Sổ Tay A4 / Lưu PDF
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700"
+        >
+          <Printer className="h-4 w-4" />
+          In Sổ Tay A4 / Lưu PDF
+        </button>
       </div>
 
       {/* Filter pills */}
@@ -54,7 +52,7 @@ export default function CheatSheetPage() {
                 : 'border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
             }`}
           >
-            Tất cả 4 môn
+            Tất cả 3 môn
           </button>
           {SUBJECTS.map((s) => (
             <button
@@ -72,11 +70,11 @@ export default function CheatSheetPage() {
           ))}
         </div>
         <div className="text-xs font-semibold text-slate-500">
-          Tổng tiến độ 4 môn: <strong className="text-emerald-600 dark:text-emerald-400">{completionPercent}%</strong>
+          Tổng tiến độ: <strong className="text-emerald-600 dark:text-emerald-400">{completionPercent}%</strong>
         </div>
       </div>
 
-      {/* Printable Cheat Sheet Grid */}
+      {/* Printable Cheat Sheet */}
       <div className="space-y-6">
         {visibleSubjects.map((s) => (
           <section
@@ -88,36 +86,25 @@ export default function CheatSheetPage() {
                 <span className={`rounded-lg px-2.5 py-1 text-xs font-extrabold ${s.accent.badgeBg} ${s.accent.badgeText}`}>
                   {s.code}
                 </span>
-                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                  {s.name}
-                </h2>
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">{s.name}</h2>
                 <span className="text-xs text-slate-500">
-                  ({s.examMeta.openBook ? 'Được mang tài liệu' : 'Không tài liệu'})
+                  ({s.examMeta.openBook ? 'Được mang tài liệu' : 'Đề đóng'})
                 </span>
               </div>
-              <Link
-                href={`/mon/${s.id}`}
-                className="no-print text-xs font-bold text-blue-600 hover:underline dark:text-sky-400"
-              >
-                Mở chi tiết môn →
+              <Link href={`/mon/${s.id}`} className="no-print text-xs font-bold text-blue-600 hover:underline dark:text-sky-400">
+                Mở 2 nguyên đề môn này →
               </Link>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               {s.cheatSheetBlocks.map((block, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60"
-                >
+                <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
                   <h3 className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                     {block.title}
                   </h3>
                   <div className="space-y-2.5">
                     {block.items.map((item, j) => (
-                      <div
-                        key={j}
-                        className="rounded-lg bg-white p-2.5 text-xs shadow-xs dark:bg-slate-900"
-                      >
+                      <div key={j} className="rounded-lg bg-white p-2.5 text-xs shadow-xs dark:bg-slate-900">
                         <div className="mb-1 font-bold text-slate-800 dark:text-slate-200">
                           <RichText text={item.label} />
                         </div>
@@ -138,30 +125,33 @@ export default function CheatSheetPage() {
               ))}
             </div>
 
-            {/* Interactive study checklist per subject (hidden in print) */}
+            {/* Exam Question Checklist (hidden when printing) */}
             <div className="no-print mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
               <div className="mb-2 text-xs font-bold text-slate-500">
-                Checklist chuyên đề {s.code} (bấm để đánh dấu đã nắm vững):
+                Checklist câu hỏi trong 2 đề thi {s.code}:
               </div>
               <div className="flex flex-wrap gap-2">
-                {s.lessons.map((lesson) => {
-                  const done = isCompleted(lesson.id);
-                  return (
-                    <button
-                      key={lesson.id}
-                      type="button"
-                      onClick={() => toggleCompleted(lesson.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                        done
-                          ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300'
-                      }`}
-                    >
-                      <CheckCircle2 className={`h-3.5 w-3.5 ${done ? 'text-emerald-600' : 'text-slate-400'}`} />
-                      <RichText text={lesson.title} />
-                    </button>
-                  );
-                })}
+                {s.exams.flatMap((ex, eIdx) =>
+                  ex.questions.map((q) => {
+                    const done = isCompleted(q.id);
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() => toggleCompleted(q.id)}
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                          done
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                            : 'border-slate-200 bg-white text-slate-600 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300'
+                        }`}
+                      >
+                        <CheckCircle2 className={`h-3.5 w-3.5 ${done ? 'text-emerald-600' : 'text-slate-400'}`} />
+                        <span>Đề {eIdx + 1} · {q.number}:</span>
+                        <RichText text={q.topicTag} />
+                      </button>
+                    );
+                  })
+                )}
               </div>
             </div>
           </section>

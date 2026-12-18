@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { SUBJECTS } from '@/data';
+import { CPP_FOR_OOP_TOPICS } from '@/data/cppForOop';
 
 interface AppContextValue {
   dark: boolean;
@@ -15,7 +16,7 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const PROGRESS_KEY = 'uit-final-prep-progress-v1';
+const PROGRESS_KEY = 'uit-final-prep-v2-progress';
 const THEME_KEY = 'uit-final-prep-theme-v1';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -23,10 +24,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [mounted, setMounted] = useState(false);
 
-  const totalTrackedItems = SUBJECTS.reduce(
-    (acc, s) => acc + s.lessons.length + s.quizzes.length,
-    0
-  );
+  const totalTrackedItems =
+    CPP_FOR_OOP_TOPICS.length +
+    SUBJECTS.reduce(
+      (acc, s) =>
+        acc +
+        s.exams.reduce((eAcc, e) => eAcc + e.questions.length, 0) +
+        s.quizzes.length,
+      0
+    );
 
   useEffect(() => {
     setMounted(true);
@@ -73,9 +79,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const isCompleted = (id: string) => completedIds.includes(id);
 
-  const completionPercent = mounted && totalTrackedItems > 0
-    ? Math.round((completedIds.length / totalTrackedItems) * 100)
-    : 0;
+  const completionPercent =
+    mounted && totalTrackedItems > 0
+      ? Math.round((completedIds.length / totalTrackedItems) * 100)
+      : 0;
 
   return (
     <AppContext.Provider

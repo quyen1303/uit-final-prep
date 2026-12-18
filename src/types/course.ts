@@ -1,70 +1,65 @@
-export type SubjectId = 'it001' | 'it002' | 'ma006' | 'ma005';
+export type SubjectId = 'oop' | 'giai-tich' | 'xac-suat-thong-ke';
 
-export interface ExamQuestionPattern {
+export interface MicroStep {
+  stepNumber: string; // e.g., "Bước 1", "Bước 2"
+  title: string;
+  thoughtProcess: string; // "Nghĩ gì trong đầu lúc này?" (UIT Knowledge style)
+  explanation: string; // Detailed step-by-step math/logic explanation (supports LaTeX)
+  code?: string; // Annotated C++ code if applicable
+  codeLineBreakdown?: {
+    snippet: string;
+    meaning: string;
+  }[];
+  casioKeys?: string; // Optional Casio fx-580VN X exact keystrokes
+  warning?: string; // Common mistake right at this step
+}
+
+export interface FullExamQuestion {
   id: string;
-  slot: string; // e.g., "Câu 1 (1.5 - 2.5đ)"
+  number: string; // "Câu 1"
+  points: string; // "2.0 điểm"
+  topicTag: string;
+  frequencyBadge: string; // e.g., "100% ra thi"
+  statement: string; // Full authentic question text (supports LaTeX)
+  statementCode?: string; // e.g., given main() in OOP
+  tableData?: {
+    caption?: string;
+    headers: string[];
+    rows: string[][];
+  };
+  svgDiagram?: 'triangle-xy' | 'parabola-y-x2' | 'shifted-circle';
+  readProblemGuide: {
+    keywords: string[];
+    firstThought: string; // Phong cách UIT Knowledge: nhìn đề nhận dạng trong 5 giây
+    bhtPresentationRule: string; // Phong cách BHT CNPM: trình bày sao cho không mất 0.25đ
+  };
+  steps: MicroStep[];
+  finalAnswer: string;
+  fullCompleteCode?: string; // Complete copyable C++ file for OOP questions
+}
+
+export interface FullExamPaper {
+  id: string;
+  title: string; // e.g., "Đề số 1 — Chuẩn đề cuối kỳ HK2 2022–2024"
+  academicYear: string;
+  semesterLabel: string;
+  durationMinutes: number;
+  openBook: boolean;
+  openBookText: string;
+  overviewNote: string;
+  questions: FullExamQuestion[];
+}
+
+export interface ExamPatternRule {
+  slot: string;
   title: string;
   points: string;
-  frequency: number; // 0-100%
+  frequency: number;
   priority: 'must-have' | 'high-trap' | 'differentiator';
-  description: string;
-  subtypes: string[];
-  yearlyTrend: string;
+  summary: string;
+  recurringVariations: string[];
   uitKnowledgeTip: string;
   bhtTip: string;
-}
-
-export interface PastExamYearRecord {
-  year: string; // e.g., "2021-2022"
-  semester: string;
-  highlights: string[];
-  keyTakeaway: string;
-}
-
-export interface LessonStep {
-  title: string;
-  content: string; // supports inline $...$ and block $$...$$ LaTeX
-  code?: string;
-}
-
-export interface StudyLesson {
-  id: string;
-  chapter: string;
-  title: string;
-  examWeight: string;
-  difficulty: 'Cơ bản' | 'Trung bình' | 'Vận dụng cao';
-  styleTag: 'UIT Knowledge' | 'BHT CNPM' | 'Kết hợp cả 2 kênh';
-  summary: string;
-  keyFormulasOrSyntax: {
-    label: string;
-    math?: string;
-    code?: string;
-    note?: string;
-  }[];
-  methodSteps: string[];
-  workedExample: {
-    problemTitle: string;
-    problemStatement: string;
-    problemCode?: string;
-    steps: LessonStep[];
-    finalAnswer: string;
-  };
-  commonTraps: string[];
-  channelInsight: {
-    uitKnowledge: string;
-    bhtCnpm: string;
-  };
-}
-
-export interface MockExamQuestion {
-  number: string;
-  points: string;
-  topic: string;
-  prompt: string;
-  code?: string;
-  hint: string;
-  solutionSteps: LessonStep[];
-  finalAnswer: string;
 }
 
 export interface QuizQuestion {
@@ -92,10 +87,8 @@ export interface SubjectData {
   shortName: string;
   tagline: string;
   accent: {
-    primary: string;
     badgeBg: string;
     badgeText: string;
-    border: string;
     gradient: string;
   };
   examMeta: {
@@ -103,7 +96,6 @@ export interface SubjectData {
     openBook: boolean;
     openBookNote: string;
     format: string;
-    finalWeight: string;
     focusScope: string;
   };
   overallRuleSummary: string;
@@ -112,20 +104,39 @@ export interface SubjectData {
     targetHigh: string;
     goldenRules: string[];
   };
-  examPatterns: ExamQuestionPattern[];
-  pastExamHistory: PastExamYearRecord[];
-  lessons: StudyLesson[];
-  mockExam: {
-    title: string;
-    subtitle: string;
-    durationMinutes: number;
-    rules: string;
-    questions: MockExamQuestion[];
-  };
+  exams: FullExamPaper[];
+  patterns: ExamPatternRule[];
   quizzes: QuizQuestion[];
   cheatSheetBlocks: {
     title: string;
-    items: { label: string; math?: string; code?: string; note?: string }[];
+    items: { label: string; math?: string; code?: string }[];
   }[];
   resources: ResourceLink[];
+}
+
+export interface CppForOopTopic {
+  id: string;
+  number: string;
+  title: string;
+  whereInOopExam: string;
+  coreIdea: string;
+  syntaxAnatomy: {
+    symbol: string;
+    meaning: string;
+    whyNeeded: string;
+  }[];
+  wrongVsRight: {
+    wrongTitle: string;
+    wrongCode: string;
+    wrongWhy: string;
+    rightTitle: string;
+    rightCode: string;
+    rightWhy: string;
+  };
+  realExamExample: {
+    context: string;
+    code: string;
+    lineByLine: { line: string; explain: string }[];
+  };
+  channelTip: string;
 }
