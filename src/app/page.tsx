@@ -43,7 +43,7 @@ export default function HomePage() {
           <div className="space-y-4 lg:col-span-8">
             <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 dark:border-blue-800/60 dark:bg-blue-950/60 dark:text-sky-300">
               <Flame className="h-3.5 w-3.5 text-orange-500" />
-              <span>6 Nguyên Đề Thi Cuối Kỳ UIT + Giải Từng Li Từng Tí</span>
+              <span>11 Nguyên Đề Thi Cuối Kỳ Thật UIT (2022–2026) + Giải Từng Li Từng Tí</span>
             </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-[2.5rem] lg:leading-[1.15]">
@@ -104,8 +104,8 @@ export default function HomePage() {
             </p>
             <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
               <div className="rounded-xl bg-white p-2.5 dark:bg-slate-900">
-                <div className="font-mono text-base font-extrabold text-slate-900 dark:text-white">6 đề</div>
-                <div className="text-[11px] text-slate-500">Nguyên đề 90p giải chi tiết</div>
+                <div className="font-mono text-base font-extrabold text-slate-900 dark:text-white">11 đề</div>
+                <div className="text-[11px] text-slate-500">Nguyên đề thật giải từng li</div>
               </div>
               <div className="rounded-xl bg-white p-2.5 dark:bg-slate-900">
                 <div className="font-mono text-base font-extrabold text-slate-900 dark:text-white">6 kỹ năng</div>
@@ -288,9 +288,9 @@ export default function HomePage() {
               <tr>
                 <td className="p-3 font-bold text-emerald-700 dark:text-emerald-400">MA006 · Giải tích</td>
                 <td className="p-3">90p · Đề đóng + Casio</td>
-                <td className="p-3">4–5 câu: Đổi cận tích phân kép · Cực/Green · Cực trị · PTVP cấp 1 &amp; 2</td>
-                <td className="p-3">PTVP cấp 2 hệ số hằng + Cực trị tự do Hessian</td>
-                <td className="p-3 text-rose-600 dark:text-rose-400">Quên Jacobian r, chọn thiếu độ bội s, ngược chiều Green</td>
+                <td className="p-3">Cố định 5 câu: Đổi cận (2đ) · Thể tích (2đ) · PTVP (3.5đ) · KKT (1.5đ) · Armijo (1đ)</td>
+                <td className="p-3">PTVP (3.5đ) + Chứng minh lồi KKT (1.5đ) + Bấm Casio Armijo (1đ)</td>
+                <td className="p-3 text-rose-600 dark:text-rose-400">Bẫy <code className="font-mono">x&apos;=dx/dy</code> Bernoulli, quên Jacobian <code className="font-mono">ρ²sinθ</code>, thiếu làm tròn 6 chữ số</td>
               </tr>
               <tr>
                 <td className="p-3 font-bold text-amber-700 dark:text-amber-400">MA005 · XSTK</td>

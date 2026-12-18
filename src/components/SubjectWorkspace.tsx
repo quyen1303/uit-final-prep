@@ -261,7 +261,7 @@ export function SubjectWorkspace({ subject }: { subject: SubjectData }) {
                   </p>
                 </div>
                 <span className="shrink-0 rounded-xl bg-white px-3 py-1.5 font-mono text-xs font-bold text-blue-700 shadow-xs dark:bg-slate-900 dark:text-sky-300">
-                  {subject.yearSlots.length} năm học (2021–2026)
+                  {solvedYearCount}/{subject.yearSlots.length} đề đã có giải từng li
                 </span>
               </div>
 

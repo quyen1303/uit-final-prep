@@ -30,4 +30,7 @@ next-env.d.ts
 de-thi-goc/**/*.pdf
 de-thi-goc/**/*.docx
 de-thi-goc/**/*.doc
+de-thi-goc/**/*.xlsx
+de-thi-goc/**/*.xls
+
 
