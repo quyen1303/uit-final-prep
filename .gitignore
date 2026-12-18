@@ -25,3 +25,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw uploaded exam binaries (kept local, parsed into structured site data)
+de-thi-goc/**/*.pdf
+de-thi-goc/**/*.docx
+de-thi-goc/**/*.doc
+

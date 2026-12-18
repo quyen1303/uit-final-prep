@@ -5,8 +5,10 @@ import Link from 'next/link';
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   Calculator,
+  Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -17,12 +19,14 @@ import {
   EyeOff,
   FileText,
   Flame,
+  FolderOpen,
   Lightbulb,
   Pause,
   Play,
   RotateCcw,
   Sparkles,
   Target,
+  Upload,
   Wrench,
   Youtube,
 } from 'lucide-react';
@@ -52,7 +56,8 @@ const PRIORITY_META = {
 
 export function SubjectWorkspace({ subject }: { subject: SubjectData }) {
   const [activeTab, setActiveTab] = useState<TabKey>('exams');
-  const [activeExamIdx, setActiveExamIdx] = useState(0);
+  // null = show Year Picker Grid FIRST; string = user selected a specific year!
+  const [selectedYearKey, setSelectedYearKey] = useState<string | null>(null);
   const [showAllSolutions, setShowAllSolutions] = useState(true);
   const [openQuestionIds, setOpenQuestionIds] = useState<Record<string, boolean>>({});
   const [openFullCodeIds, setOpenFullCodeIds] = useState<Record<string, boolean>>({});
@@ -65,7 +70,13 @@ export function SubjectWorkspace({ subject }: { subject: SubjectData }) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
 
   const { isCompleted, toggleCompleted } = useAppState();
-  const currentExam = subject.exams[activeExamIdx] ?? subject.exams[0];
+
+  const selectedSlot = selectedYearKey
+    ? subject.yearSlots.find((s) => s.folderKey === selectedYearKey) ?? null
+    : null;
+  const selectedExam = selectedSlot?.examId
+    ? subject.exams.find((e) => e.id === selectedSlot.examId) ?? null
+    : null;
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -92,11 +103,24 @@ export function SubjectWorkspace({ subject }: { subject: SubjectData }) {
     setOpenQuestionIds({});
   };
 
+  const handleChooseYear = (folderKey: string) => {
+    setSelectedYearKey(folderKey);
+    setOpenQuestionIds({});
+    setShowAllSolutions(true);
+    setTimerRunning(false);
+    setSecondsLeft(90 * 60);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const totalQuestions = subject.exams.reduce((a, e) => a + e.questions.length, 0) + subject.quizzes.length;
   const doneQuestions =
     subject.exams.reduce((a, e) => a + e.questions.filter((q) => isCompleted(q.id)).length, 0) +
     subject.quizzes.filter((q) => isCompleted(q.id)).length;
   const pct = Math.round((doneQuestions / Math.max(1, totalQuestions)) * 100);
+
+  const solvedYearCount = subject.yearSlots.filter((s) => Boolean(s.examId)).length;
 
   const handleSelectQuiz = (qId: string, optionIndex: number, correctIndex: number) => {
     setSelectedAnswers((prev) => ({ ...prev, [qId]: optionIndex }));
@@ -123,7 +147,7 @@ export function SubjectWorkspace({ subject }: { subject: SubjectData }) {
               className="inline-flex items-center gap-1 rounded-lg bg-violet-100 px-2.5 py-1 font-bold text-violet-700 hover:bg-violet-200 dark:bg-violet-950 dark:text-violet-300"
             >
               <Code2 className="h-3.5 w-3.5" />
-              Xem cẩm nang C++ cho OOP
+              Cẩm nang C++ cho OOP
             </Link>
           )}
           <span className="font-semibold text-slate-500 dark:text-slate-400">
@@ -165,19 +189,18 @@ export function SubjectWorkspace({ subject }: { subject: SubjectData }) {
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-950 lg:w-80">
-            <div>
-              <span className="font-semibold text-slate-500">Cấu trúc: </span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">{subject.examMeta.format}</span>
+            <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200">
+              <FolderOpen className="h-3.5 w-3.5 text-blue-600" />
+              <span>Thư mục dán file đề gốc PDF/Word:</span>
             </div>
-            <div className="mt-1">
-              <span className="font-semibold text-slate-500">Phạm vi: </span>
-              <span className="text-slate-700 dark:text-slate-300">{subject.examMeta.focusScope}</span>
-            </div>
+            <code className="mt-1.5 block rounded-lg bg-slate-900 px-2.5 py-1.5 font-mono text-[11px] text-sky-300">
+              {subject.uploadFolder}/
+            </code>
           </div>
         </div>
       </div>
 
-      {/* Main 3 Tabs (Exam-First!) */}
+      {/* Main 3 Tabs */}
       <div className="mt-6 flex flex-wrap gap-2">
         <button
           type="button"
@@ -188,10 +211,10 @@ export function SubjectWorkspace({ subject }: { subject: SubjectData }) {
               : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
           }`}
         >
-          <FileText className="h-4 w-4" />
-          <span>Nguyên Đề Thi &amp; Giải Từng Li Từng Tí</span>
+          <Calendar className="h-4 w-4" />
+          <span>Kho Đề Theo Năm Học</span>
           <span className={`rounded-md px-1.5 py-0.5 text-[10px] ${activeTab === 'exams' ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-800'}`}>
-            {subject.exams.length} đề full
+            {solvedYearCount}/{subject.yearSlots.length} năm đã có lời giải
           </span>
         </button>
 
@@ -222,349 +245,523 @@ export function SubjectWorkspace({ subject }: { subject: SubjectData }) {
         </button>
       </div>
 
-      {/* ==================== TAB 1: FULL EXAM PAPERS + MICRO-STEP SOLUTIONS ==================== */}
+      {/* ==================== TAB 1: YEAR-FIRST EXAM DIRECTORY & DETAIL ==================== */}
       {activeTab === 'exams' && (
-        <div className="mt-5 space-y-6">
-          {/* Exam switcher + Timer + Toggle Solutions bar */}
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center">
-            <div className="flex flex-wrap gap-2">
-              {subject.exams.map((ex, idx) => (
-                <button
-                  key={ex.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveExamIdx(idx);
-                    setOpenQuestionIds({});
-                  }}
-                  className={`rounded-xl border px-3.5 py-2 text-left text-xs font-bold transition ${
-                    idx === activeExamIdx
-                      ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200'
-                  }`}
-                >
-                  <div>Đề số {idx + 1}</div>
-                  <div className={`text-[10px] font-medium ${idx === activeExamIdx ? 'text-blue-100' : 'text-slate-500'}`}>
-                    {ex.academicYear} · {ex.questions.length} câu
-                  </div>
-                </button>
-              ))}
-            </div>
+        <div className="mt-5">
+          {/* STATE A: YEAR PICKER GRID (DEFAULT!) */}
+          {!selectedYearKey && (
+            <div className="space-y-5">
+              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/60 p-4 dark:border-blue-900/50 dark:bg-blue-950/25 sm:flex-row sm:items-center">
+                <div className="space-y-0.5">
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                    Chọn năm học để mở Đề bài &amp; Hướng dẫn giải từng li từng tí
+                  </h2>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    Bấm vào một năm học bên dưới để mở trọn vẹn đề thi cuối kỳ và cách giải từng bước của năm đó.
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-xl bg-white px-3 py-1.5 font-mono text-xs font-bold text-blue-700 shadow-xs dark:bg-slate-900 dark:text-sky-300">
+                  {subject.yearSlots.length} năm học (2021–2026)
+                </span>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {subject.yearSlots.map((slot) => {
+                  const linkedExam = slot.examId
+                    ? subject.exams.find((e) => e.id === slot.examId)
+                    : null;
+                  const isSolved = Boolean(linkedExam);
+                  const examTotal = linkedExam ? linkedExam.questions.length : 0;
+                  const examDone = linkedExam
+                    ? linkedExam.questions.filter((q) => isCompleted(q.id)).length
+                    : 0;
+
+                  return (
+                    <button
+                      key={slot.folderKey}
+                      type="button"
+                      onClick={() => handleChooseYear(slot.folderKey)}
+                      className={`group relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+                        isSolved
+                          ? 'border-slate-200 bg-white hover:border-blue-500 dark:border-slate-800 dark:bg-slate-900'
+                          : 'border-dashed border-slate-300 bg-slate-50/70 hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900/60'
+                      }`}
+                    >
+                      {isSolved && (
+                        <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${subject.accent.gradient}`} />
+                      )}
+
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                              Năm học · {slot.semester}
+                            </div>
+                            <div className="mt-0.5 font-mono text-2xl font-extrabold tracking-tight text-slate-900 group-hover:text-blue-600 dark:text-white dark:group-hover:text-sky-400">
+                              {slot.year}
+                            </div>
+                          </div>
+
+                          {isSolved ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-extrabold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                              <CheckCircle2 className="h-3 w-3" />
+                              Đã có đề &amp; giải
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-extrabold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
+                              <Upload className="h-3 w-3" />
+                              Chờ dán PDF/Word
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-xs font-semibold leading-relaxed text-slate-700 dark:text-slate-200">
+                          {slot.headline}
+                        </p>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {slot.tags.map((t, i) => (
+                            <span
+                              key={i}
+                              className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                        <div className="flex items-center justify-between text-xs">
+                          {isSolved ? (
+                            <>
+                              <span className="font-semibold text-slate-500">
+                                {examDone}/{examTotal} câu đã nắm
+                              </span>
+                              <span className="inline-flex items-center gap-1 font-bold text-blue-600 transition group-hover:translate-x-0.5 dark:text-sky-400">
+                                Mở đề &amp; cách giải
+                                <ArrowRight className="h-3.5 w-3.5" />
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="truncate font-mono text-[10px] text-slate-500">
+                                {subject.uploadFolder}/{slot.folderKey}/
+                              </span>
+                              <span className="shrink-0 font-bold text-amber-600 dark:text-amber-400">
+                                Xem hướng dẫn →
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* STATE B: USER CLICKED A YEAR WITHOUT UPLOADED EXAM YET */}
+          {selectedSlot && !selectedExam && (
+            <div className="space-y-5">
               <button
                 type="button"
-                onClick={toggleAllSolutions}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                onClick={() => setSelectedYearKey(null)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
-                {showAllSolutions ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                {showAllSolutions ? 'Ẩn lời giải để tự làm' : 'Hiện toàn bộ giải chi tiết'}
+                <ArrowLeft className="h-4 w-4" />
+                Quay lại chọn năm học khác
               </button>
 
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 dark:border-slate-800 dark:bg-slate-950">
-                <Clock className="h-4 w-4 text-blue-600" />
-                <span className="font-mono text-sm font-extrabold">{formatTime(secondsLeft)}</span>
-                <button
-                  type="button"
-                  onClick={() => setTimerRunning((r) => !r)}
-                  className="rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-blue-700"
-                >
-                  {timerRunning ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTimerRunning(false);
-                    setSecondsLeft(currentExam.durationMinutes * 60);
-                  }}
-                  className="rounded-lg p-1 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800"
-                  title="Đặt lại 90 phút"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
+              <div className="rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/50 p-6 dark:border-amber-800/70 dark:bg-amber-950/20 sm:p-8">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white">
+                    <FolderOpen className="h-6 w-6" />
+                  </div>
+                  <div className="space-y-3">
+                    <div>
+                      <span className="rounded-md bg-amber-200/80 px-2 py-0.5 text-[11px] font-extrabold text-amber-900 dark:bg-amber-900 dark:text-amber-200">
+                        {subject.code} · Năm học {selectedSlot.year} ({selectedSlot.semester})
+                      </span>
+                      <h2 className="mt-1.5 text-xl font-extrabold text-slate-900 dark:text-white">
+                        Sẵn sàng nhận file đề gốc PDF / Word cho năm {selectedSlot.year}
+                      </h2>
+                    </div>
 
-          {/* Authentic UIT Exam Paper Header */}
-          <div className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-            <div className="flex flex-col items-center justify-between gap-4 border-b border-slate-200 pb-4 text-center dark:border-slate-800 sm:flex-row sm:text-left">
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH · TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN (UIT)
-                </div>
-                <h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">
-                  {currentExam.title}
-                </h2>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{currentExam.overviewNote}</p>
-              </div>
-              <div className="shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-center text-xs dark:border-slate-800 dark:bg-slate-950">
-                <div className="font-extrabold text-slate-900 dark:text-white">Thời gian: {currentExam.durationMinutes} phút</div>
-                <div className={`mt-0.5 font-semibold ${currentExam.openBook ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                  {currentExam.openBookText}
+                    <p className="text-sm text-slate-700 dark:text-slate-300">
+                      Bạn chỉ cần dán các file đề thi (<code>.pdf</code>, <code>.docx</code>, <code>.doc</code> hoặc ảnh chụp đề) của năm <strong>{selectedSlot.year}</strong> vào đúng thư mục trên máy tính:
+                    </p>
+
+                    <div className="rounded-xl bg-slate-950 p-4 font-mono text-xs text-emerald-400">
+                      {subject.uploadFolder}/{selectedSlot.folderKey}/
+                    </div>
+
+                    <div className="space-y-1 text-xs text-slate-700 dark:text-slate-300">
+                      <p>
+                        <strong>Bước tiếp theo:</strong> Sau khi dán file xong, nhắn cho AI:{' '}
+                        <em>&ldquo;Tôi đã dán đề {subject.shortName} năm {selectedSlot.year} vào thư mục rồi, giải từng li từng tí và cập nhật lên web giúp tôi!&rdquo;</em>
+                      </p>
+                      <p>
+                        AI sẽ đọc đề gốc, gõ lại chuẩn KaTeX/Code C++, viết hướng dẫn từng bước chi tiết và tự động push lên trang web này!
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
+          )}
 
-            {/* Jump nav for questions inside this exam */}
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-bold text-slate-500">Đi nhanh tới câu:</span>
-              {currentExam.questions.map((q) => (
-                <a
-                  key={q.id}
-                  href={`#${q.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 hover:border-blue-400 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
-                >
-                  <span>{q.number}</span>
-                  <span className="text-[10px] text-slate-400">({q.points})</span>
-                  {isCompleted(q.id) && <CheckCircle2 className="h-3 w-3 text-emerald-500" />}
-                </a>
-              ))}
-            </div>
-          </div>
+          {/* STATE C: USER CLICKED A SOLVED YEAR -> SHOW FULL EXAM PAPER & MICRO-STEP SOLUTIONS */}
+          {selectedSlot && selectedExam && (
+            <div className="space-y-6">
+              {/* Back to Year List + Quick Year Switcher + Timer */}
+              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedYearKey(null)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    Chọn năm khác
+                  </button>
 
-          {/* All Questions of this Full Exam Paper */}
-          <div className="space-y-8">
-            {currentExam.questions.map((q) => {
-              const solOpen = isSolutionVisible(q.id);
-              const done = isCompleted(q.id);
-              const fullCodeOpen = !!openFullCodeIds[q.id];
+                  <div className="flex flex-wrap gap-1.5">
+                    {subject.yearSlots
+                      .filter((s) => Boolean(s.examId))
+                      .map((s) => (
+                        <button
+                          key={s.folderKey}
+                          type="button"
+                          onClick={() => handleChooseYear(s.folderKey)}
+                          className={`rounded-xl border px-3 py-1.5 font-mono text-xs font-bold transition ${
+                            s.folderKey === selectedSlot.folderKey
+                              ? 'border-blue-600 bg-blue-600 text-white'
+                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200'
+                          }`}
+                        >
+                          {s.year}
+                        </button>
+                      ))}
+                  </div>
+                </div>
 
-              return (
-                <section
-                  key={q.id}
-                  id={q.id}
-                  className="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-                >
-                  {/* Question Header */}
-                  <div className="flex flex-col justify-between gap-3 border-b border-slate-200 bg-slate-50/90 p-5 dark:border-slate-800 dark:bg-slate-950/80 sm:flex-row sm:items-center">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-lg bg-slate-900 px-3 py-1 text-xs font-extrabold text-white dark:bg-blue-600">
-                          {q.number} ({q.points})
-                        </span>
-                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
-                          {q.frequencyBadge}
-                        </span>
-                      </div>
-                      <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-                        <RichText text={q.topicTag} />
-                      </h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleAllSolutions}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                  >
+                    {showAllSolutions ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    {showAllSolutions ? 'Ẩn lời giải để tự làm' : 'Hiện toàn bộ lời giải'}
+                  </button>
+
+                  <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 dark:border-slate-800 dark:bg-slate-950">
+                    <Clock className="h-4 w-4 text-blue-600" />
+                    <span className="font-mono text-sm font-extrabold">{formatTime(secondsLeft)}</span>
+                    <button
+                      type="button"
+                      onClick={() => setTimerRunning((r) => !r)}
+                      className="rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-blue-700"
+                    >
+                      {timerRunning ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTimerRunning(false);
+                        setSecondsLeft(selectedExam.durationMinutes * 60);
+                      }}
+                      className="rounded-lg p-1 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800"
+                      title="Đặt lại 90 phút"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Authentic UIT Exam Paper Header */}
+              <div className="rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                <div className="flex flex-col items-center justify-between gap-4 border-b border-slate-200 pb-4 text-center dark:border-slate-800 sm:flex-row sm:text-left">
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH · TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN (UIT)
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => toggleCompleted(q.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                          done
-                            ? 'bg-emerald-600 text-white'
-                            : 'border border-slate-300 bg-white text-slate-700 hover:border-emerald-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
-                        }`}
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {done ? 'Đã nắm chắc' : 'Đánh dấu xong'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setOpenQuestionIds((prev) => ({ ...prev, [q.id]: !solOpen }))
-                        }
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700"
-                      >
-                        {solOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                        {solOpen ? 'Thu gọn hướng dẫn' : 'Mở giải từng li từng tí'}
-                      </button>
+                    <h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">
+                      Đề thi Cuối kỳ {subject.code} — Năm học {selectedSlot.year} ({selectedSlot.semester})
+                    </h2>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{selectedExam.overviewNote}</p>
+                  </div>
+                  <div className="shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-center text-xs dark:border-slate-800 dark:bg-slate-950">
+                    <div className="font-extrabold text-slate-900 dark:text-white">
+                      Thời gian: {selectedExam.durationMinutes} phút
+                    </div>
+                    <div
+                      className={`mt-0.5 font-semibold ${
+                        selectedExam.openBook
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {selectedExam.openBookText}
                     </div>
                   </div>
+                </div>
 
-                  {/* Full Exam Question Statement */}
-                  <div className="border-b border-slate-100 p-5 dark:border-slate-800">
-                    <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">
-                      Đề bài gốc
-                    </div>
-                    <RichText text={q.statement} className="text-sm text-slate-800 dark:text-slate-100" />
-                    {q.statementCode && <CodeBlock code={q.statementCode} title={`${q.number} — Mã nguồn đề bài cho sẵn`} />}
+                {/* Jump nav for questions inside this exam */}
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-bold text-slate-500">Đi nhanh tới câu:</span>
+                  {selectedExam.questions.map((q) => (
+                    <a
+                      key={q.id}
+                      href={`#${q.id}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 hover:border-blue-400 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+                    >
+                      <span>{q.number}</span>
+                      <span className="text-[10px] text-slate-400">({q.points})</span>
+                      {isCompleted(q.id) && <CheckCircle2 className="h-3 w-3 text-emerald-500" />}
+                    </a>
+                  ))}
+                </div>
+              </div>
 
-                    {q.tableData && (
-                      <div className="my-4 overflow-x-auto">
-                        {q.tableData.caption && (
-                          <div className="mb-1.5 text-xs font-semibold text-slate-500">
-                            {q.tableData.caption}
+              {/* All Questions of this Full Exam Paper */}
+              <div className="space-y-8">
+                {selectedExam.questions.map((q) => {
+                  const solOpen = isSolutionVisible(q.id);
+                  const done = isCompleted(q.id);
+                  const fullCodeOpen = !!openFullCodeIds[q.id];
+
+                  return (
+                    <section
+                      key={q.id}
+                      id={q.id}
+                      className="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
+                      {/* Question Header */}
+                      <div className="flex flex-col justify-between gap-3 border-b border-slate-200 bg-slate-50/90 p-5 dark:border-slate-800 dark:bg-slate-950/80 sm:flex-row sm:items-center">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-lg bg-slate-900 px-3 py-1 text-xs font-extrabold text-white dark:bg-blue-600">
+                              {q.number} ({q.points})
+                            </span>
+                            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                              {q.frequencyBadge}
+                            </span>
                           </div>
-                        )}
-                        <table className="w-full max-w-xl border-collapse overflow-hidden rounded-xl border border-slate-300 text-center text-xs dark:border-slate-700">
-                          <thead>
-                            <tr className="bg-slate-100 dark:bg-slate-800">
-                              {q.tableData.headers.map((h, i) => (
-                                <th key={i} className="border border-slate-300 px-3 py-2 font-bold text-slate-800 dark:border-slate-700 dark:text-slate-100">
-                                  {h}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {q.tableData.rows.map((row, rIdx) => (
-                              <tr key={rIdx} className="bg-white dark:bg-slate-950">
-                                {row.map((cell, cIdx) => (
-                                  <td
-                                    key={cIdx}
-                                    className={`border border-slate-300 px-3 py-2 font-mono dark:border-slate-700 ${
-                                      cIdx === 0 ? 'bg-slate-50 font-bold text-slate-800 dark:bg-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-200'
-                                    }`}
-                                  >
-                                    {cell}
-                                  </td>
-                                ))}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-
-                    {q.svgDiagram && <MathDiagram type={q.svgDiagram} />}
-                  </div>
-
-                  {/* Detailed Micro-Step Walkthrough */}
-                  {solOpen && (
-                    <div className="space-y-5 bg-slate-50/40 p-5 dark:bg-slate-950/30">
-                      {/* 1. Read Problem & First Thought Box */}
-                      <div className="grid gap-3 lg:grid-cols-2">
-                        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs dark:border-amber-900/50 dark:bg-amber-950/25">
-                          <div className="mb-1.5 flex items-center gap-1.5 font-extrabold text-amber-900 dark:text-amber-300">
-                            <Sparkles className="h-4 w-4 text-amber-500" />
-                            <span>Nhìn đề nghĩ gì đầu tiên? (Phong cách UIT Knowledge)</span>
-                          </div>
-                          <div className="mb-2 flex flex-wrap gap-1.5">
-                            {q.readProblemGuide.keywords.map((kw, i) => (
-                              <span
-                                key={i}
-                                className="rounded-md bg-amber-200/70 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-950 dark:bg-amber-900/60 dark:text-amber-200"
-                              >
-                                #{kw}
-                              </span>
-                            ))}
-                          </div>
-                          <RichText text={q.readProblemGuide.firstThought} className="text-amber-950 dark:text-amber-100" />
+                          <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                            <RichText text={q.topicTag} />
+                          </h3>
                         </div>
 
-                        <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-xs dark:border-blue-900/50 dark:bg-blue-950/25">
-                          <div className="mb-1.5 flex items-center gap-1.5 font-extrabold text-blue-900 dark:text-sky-300">
-                            <BookOpen className="h-4 w-4 text-blue-600" />
-                            <span>Quy chuẩn trình bày ăn trọn điểm (Phong cách BHT CNPM)</span>
-                          </div>
-                          <RichText text={q.readProblemGuide.bhtPresentationRule} className="text-blue-950 dark:text-blue-100" />
-                        </div>
-                      </div>
-
-                      {/* 2. Micro-Steps */}
-                      <div className="space-y-4">
-                        <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                          Hướng dẫn giải từng li từng tí ({q.steps.length} bước chi tiết)
-                        </div>
-
-                        {q.steps.map((step, sIdx) => (
-                          <div
-                            key={sIdx}
-                            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleCompleted(q.id)}
+                            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                              done
+                                ? 'bg-emerald-600 text-white'
+                                : 'border border-slate-300 bg-white text-slate-700 hover:border-emerald-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                            }`}
                           >
-                            <div className="mb-2.5 flex items-center gap-2.5">
-                              <span className="rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-extrabold text-white">
-                                {step.stepNumber}
-                              </span>
-                              <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                                <RichText text={step.title} />
-                              </h4>
-                            </div>
-
-                            {/* Thought process bubble */}
-                            <div className="mb-3 flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-950 dark:text-slate-300">
-                              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                              <div>
-                                <span className="font-bold text-slate-800 dark:text-slate-100">Tư duy: </span>
-                                <RichText text={step.thoughtProcess} className="inline" />
-                              </div>
-                            </div>
-
-                            {/* Main step explanation */}
-                            <div className="text-sm text-slate-800 dark:text-slate-200">
-                              <RichText text={step.explanation} />
-                            </div>
-
-                            {/* Annotated Code */}
-                            {step.code && <CodeBlock code={step.code} title={`${step.stepNumber} — Cài đặt C++`} />}
-
-                            {/* Code line-by-line anatomy */}
-                            {step.codeLineBreakdown && step.codeLineBreakdown.length > 0 && (
-                              <div className="mt-3 space-y-1.5 rounded-xl border border-violet-200/80 bg-violet-50/40 p-3 dark:border-violet-900/50 dark:bg-violet-950/20">
-                                <div className="text-[11px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
-                                  Giải thích từng dòng / ký tự C++ ở bước này:
-                                </div>
-                                {step.codeLineBreakdown.map((item, k) => (
-                                  <div key={k} className="flex flex-col gap-1 rounded-lg bg-white px-2.5 py-2 text-xs dark:bg-slate-900 sm:flex-row sm:items-start sm:gap-3">
-                                    <code className="shrink-0 rounded bg-slate-100 px-2 py-0.5 font-mono font-bold text-violet-700 dark:bg-slate-800 dark:text-violet-300">
-                                      {item.snippet}
-                                    </code>
-                                    <RichText text={item.meaning} className="text-slate-600 dark:text-slate-300" />
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-
-                            {/* Casio keystrokes */}
-                            {step.casioKeys && (
-                              <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
-                                <Calculator className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                                <div>
-                                  <span className="font-bold">Bấm Casio fx-580VN X: </span>
-                                  <RichText text={step.casioKeys} className="inline" />
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Step warning */}
-                            {step.warning && (
-                              <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-xs text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200">
-                                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-                                <div>
-                                  <span className="font-bold">Cảnh báo bẫy: </span>
-                                  <RichText text={step.warning} className="inline" />
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* 3. Final Answer Banner */}
-                      <div className="rounded-xl border-2 border-emerald-400/70 bg-emerald-50 p-4 text-sm font-bold text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200">
-                        <RichText text={`✅ Đáp số / Kết luận cuối cùng: ${q.finalAnswer}`} />
-                      </div>
-
-                      {/* Optional Full Copyable C++ Solution */}
-                      {q.fullCompleteCode && (
-                        <div>
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            {done ? 'Đã nắm chắc' : 'Đánh dấu xong'}
+                          </button>
                           <button
                             type="button"
                             onClick={() =>
-                              setOpenFullCodeIds((prev) => ({ ...prev, [q.id]: !fullCodeOpen }))
+                              setOpenQuestionIds((prev) => ({ ...prev, [q.id]: !solOpen }))
                             }
-                            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700"
                           >
-                            <Code2 className="h-4 w-4 text-violet-600" />
-                            {fullCodeOpen ? 'Ẩn code hoàn chỉnh nguyên file' : 'Xem & Copy code C++ hoàn chỉnh nguyên file'}
+                            {solOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                            {solOpen ? 'Thu gọn hướng dẫn' : 'Mở giải từng li từng tí'}
                           </button>
-                          {fullCodeOpen && (
-                            <CodeBlock code={q.fullCompleteCode} title={`${q.number} — Code C++ hoàn chỉnh chạy được ngay`} />
+                        </div>
+                      </div>
+
+                      {/* Full Exam Question Statement */}
+                      <div className="border-b border-slate-100 p-5 dark:border-slate-800">
+                        <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">
+                          Đề bài gốc
+                        </div>
+                        <RichText text={q.statement} className="text-sm text-slate-800 dark:text-slate-100" />
+                        {q.statementCode && <CodeBlock code={q.statementCode} title={`${q.number} — Mã nguồn đề bài cho sẵn`} />}
+
+                        {q.tableData && (
+                          <div className="my-4 overflow-x-auto">
+                            {q.tableData.caption && (
+                              <div className="mb-1.5 text-xs font-semibold text-slate-500">
+                                {q.tableData.caption}
+                              </div>
+                            )}
+                            <table className="w-full max-w-xl border-collapse overflow-hidden rounded-xl border border-slate-300 text-center text-xs dark:border-slate-700">
+                              <thead>
+                                <tr className="bg-slate-100 dark:bg-slate-800">
+                                  {q.tableData.headers.map((h, i) => (
+                                    <th key={i} className="border border-slate-300 px-3 py-2 font-bold text-slate-800 dark:border-slate-700 dark:text-slate-100">
+                                      {h}
+                                    </th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {q.tableData.rows.map((row, rIdx) => (
+                                  <tr key={rIdx} className="bg-white dark:bg-slate-950">
+                                    {row.map((cell, cIdx) => (
+                                      <td
+                                        key={cIdx}
+                                        className={`border border-slate-300 px-3 py-2 font-mono dark:border-slate-700 ${
+                                          cIdx === 0 ? 'bg-slate-50 font-bold text-slate-800 dark:bg-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-200'
+                                        }`}
+                                      >
+                                        {cell}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+
+                        {q.svgDiagram && <MathDiagram type={q.svgDiagram} />}
+                      </div>
+
+                      {/* Detailed Micro-Step Walkthrough */}
+                      {solOpen && (
+                        <div className="space-y-5 bg-slate-50/40 p-5 dark:bg-slate-950/30">
+                          <div className="grid gap-3 lg:grid-cols-2">
+                            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs dark:border-amber-900/50 dark:bg-amber-950/25">
+                              <div className="mb-1.5 flex items-center gap-1.5 font-extrabold text-amber-900 dark:text-amber-300">
+                                <Sparkles className="h-4 w-4 text-amber-500" />
+                                <span>Nhìn đề nghĩ gì đầu tiên? (Phong cách UIT Knowledge)</span>
+                              </div>
+                              <div className="mb-2 flex flex-wrap gap-1.5">
+                                {q.readProblemGuide.keywords.map((kw, i) => (
+                                  <span
+                                    key={i}
+                                    className="rounded-md bg-amber-200/70 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-950 dark:bg-amber-900/60 dark:text-amber-200"
+                                  >
+                                    #{kw}
+                                  </span>
+                                ))}
+                              </div>
+                              <RichText text={q.readProblemGuide.firstThought} className="text-amber-950 dark:text-amber-100" />
+                            </div>
+
+                            <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-xs dark:border-blue-900/50 dark:bg-blue-950/25">
+                              <div className="mb-1.5 flex items-center gap-1.5 font-extrabold text-blue-900 dark:text-sky-300">
+                                <BookOpen className="h-4 w-4 text-blue-600" />
+                                <span>Quy chuẩn trình bày ăn trọn điểm (Phong cách BHT CNPM)</span>
+                              </div>
+                              <RichText text={q.readProblemGuide.bhtPresentationRule} className="text-blue-950 dark:text-blue-100" />
+                            </div>
+                          </div>
+
+                          <div className="space-y-4">
+                            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                              Hướng dẫn giải từng li từng tí ({q.steps.length} bước chi tiết)
+                            </div>
+
+                            {q.steps.map((step, sIdx) => (
+                              <div
+                                key={sIdx}
+                                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+                              >
+                                <div className="mb-2.5 flex items-center gap-2.5">
+                                  <span className="rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-extrabold text-white">
+                                    {step.stepNumber}
+                                  </span>
+                                  <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                                    <RichText text={step.title} />
+                                  </h4>
+                                </div>
+
+                                <div className="mb-3 flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-950 dark:text-slate-300">
+                                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                                  <div>
+                                    <span className="font-bold text-slate-800 dark:text-slate-100">Tư duy: </span>
+                                    <RichText text={step.thoughtProcess} className="inline" />
+                                  </div>
+                                </div>
+
+                                <div className="text-sm text-slate-800 dark:text-slate-200">
+                                  <RichText text={step.explanation} />
+                                </div>
+
+                                {step.code && <CodeBlock code={step.code} title={`${step.stepNumber} — Cài đặt C++`} />}
+
+                                {step.codeLineBreakdown && step.codeLineBreakdown.length > 0 && (
+                                  <div className="mt-3 space-y-1.5 rounded-xl border border-violet-200/80 bg-violet-50/40 p-3 dark:border-violet-900/50 dark:bg-violet-950/20">
+                                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+                                      Giải thích từng dòng / ký tự C++ ở bước này:
+                                    </div>
+                                    {step.codeLineBreakdown.map((item, k) => (
+                                      <div key={k} className="flex flex-col gap-1 rounded-lg bg-white px-2.5 py-2 text-xs dark:bg-slate-900 sm:flex-row sm:items-start sm:gap-3">
+                                        <code className="shrink-0 rounded bg-slate-100 px-2 py-0.5 font-mono font-bold text-violet-700 dark:bg-slate-800 dark:text-violet-300">
+                                          {item.snippet}
+                                        </code>
+                                        <RichText text={item.meaning} className="text-slate-600 dark:text-slate-300" />
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+
+                                {step.casioKeys && (
+                                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
+                                    <Calculator className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                                    <div>
+                                      <span className="font-bold">Bấm Casio fx-580VN X: </span>
+                                      <RichText text={step.casioKeys} className="inline" />
+                                    </div>
+                                  </div>
+                                )}
+
+                                {step.warning && (
+                                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-xs text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200">
+                                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                                    <div>
+                                      <span className="font-bold">Cảnh báo bẫy: </span>
+                                      <RichText text={step.warning} className="inline" />
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="rounded-xl border-2 border-emerald-400/70 bg-emerald-50 p-4 text-sm font-bold text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200">
+                            <RichText text={`✅ Đáp số / Kết luận cuối cùng: ${q.finalAnswer}`} />
+                          </div>
+
+                          {q.fullCompleteCode && (
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenFullCodeIds((prev) => ({ ...prev, [q.id]: !fullCodeOpen }))
+                                }
+                                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                              >
+                                <Code2 className="h-4 w-4 text-violet-600" />
+                                {fullCodeOpen ? 'Ẩn code hoàn chỉnh nguyên file' : 'Xem & Copy code C++ hoàn chỉnh nguyên file'}
+                              </button>
+                              {fullCodeOpen && (
+                                <CodeBlock code={q.fullCompleteCode} title={`${q.number} — Code C++ hoàn chỉnh chạy được ngay`} />
+                              )}
+                            </div>
                           )}
                         </div>
                       )}
-                    </div>
-                  )}
-                </section>
-              );
-            })}
-          </div>
+                    </section>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -664,7 +861,6 @@ export function SubjectWorkspace({ subject }: { subject: SubjectData }) {
             <SubjectTools subjectId={subject.id} />
           </div>
 
-          {/* Trap Quiz */}
           <div className="space-y-4">
             <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
               Luyện Bắt Bẫy Kinh Điển — {subject.code}
@@ -719,7 +915,6 @@ export function SubjectWorkspace({ subject }: { subject: SubjectData }) {
             </div>
           </div>
 
-          {/* Curated YouTube Channels */}
           <div className="space-y-3">
             <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
               <Youtube className="h-5 w-5 text-red-600" />

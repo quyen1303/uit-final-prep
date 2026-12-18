@@ -6,6 +6,7 @@ export const giaiTichData: SubjectData = {
   name: 'Giải tích (MA006)',
   shortName: 'Giải tích (MA006)',
   tagline: 'Nguyên đề thi cuối kỳ chuẩn UIT + Giải chi tiết từng phép biến đổi, vẽ miền tích phân & bấm Casio kiểm tra ngược',
+  uploadFolder: 'de-thi-goc/02-giai-tich-ma006',
   accent: {
     badgeBg: 'bg-emerald-100 dark:bg-emerald-950/60',
     badgeText: 'text-emerald-700 dark:text-emerald-300',
@@ -30,6 +31,50 @@ export const giaiTichData: SubjectData = {
       'Dùng phím tích phân $\\int$ và giải hệ `MENU 9` trên Casio fx-580VN X để kiểm tra ngược mọi đáp số tính tay trước khi chuyển câu.',
     ],
   },
+  yearSlots: [
+    {
+      year: '2025–2026',
+      folderKey: '2025-2026',
+      semester: 'HK1 · Mới nhất',
+      headline: 'Chờ bạn dán file PDF / Word đề gốc năm 2025–2026',
+      tags: ['Sẵn sàng nhận đề', 'Sẽ giải từng bước + Casio'],
+      sourceNote: 'Dán file đề vào thư mục de-thi-goc/02-giai-tich-ma006/2025-2026/ rồi báo tôi cập nhật!',
+    },
+    {
+      year: '2024–2025',
+      folderKey: '2024-2025',
+      semester: 'HK1',
+      examId: 'gt-de-2',
+      headline: 'Đổi cận Parabol y=x² · Thể tích Paraboloid · Lagrange · Chuỗi lũy thừa · Cauchy nghiệm kép',
+      tags: ['Tích phân kép SVG', 'Nhân tử Lagrange', 'Chuỗi xét 2 đầu mút', 'PTVP s=2'],
+      sourceNote: 'Đã có nguyên đề 4 câu chuẩn UIT + giải chi tiết không nhảy bước',
+    },
+    {
+      year: '2023–2024',
+      folderKey: '2023-2024',
+      semester: 'HK1',
+      examId: 'gt-de-1',
+      headline: 'Đổi cận Tam giác e^(y²) · Cực lệch tâm · Green bẫy dấu · Cực trị Hessian · PTVP s=1',
+      tags: ['Đổi cận SVG', 'Cực lệch tâm', 'Công thức Green', 'Hessian', 'PTVP cấp 1 & 2'],
+      sourceNote: 'Đã có nguyên đề 5 câu kinh điển UIT + giải từng li từng tí',
+    },
+    {
+      year: '2022–2023',
+      folderKey: '2022-2023',
+      semester: 'HK1',
+      headline: 'Chờ file PDF / Word đề gốc 2022–2023 (Tích phân kép, Green, Lagrange, Bernoulli...)',
+      tags: ['Dán PDF/Word để bổ sung'],
+      sourceNote: 'Dán file đề vào de-thi-goc/02-giai-tich-ma006/2022-2023/ để tôi giải chi tiết đưa lên web.',
+    },
+    {
+      year: '2021–2022',
+      folderKey: '2021-2022',
+      semester: 'HK1',
+      headline: 'Chờ file PDF / Word đề gốc 2021–2022 (Tích phân bội, Cực trị, PTVP...)',
+      tags: ['Dán PDF/Word để bổ sung'],
+      sourceNote: 'Dán file đề vào de-thi-goc/02-giai-tich-ma006/2021-2022/ để tôi giải chi tiết đưa lên web.',
+    },
+  ],
   exams: [
     {
       id: 'gt-de-1',

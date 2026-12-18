@@ -211,17 +211,28 @@ export default function HomePage() {
                     {s.tagline}
                   </p>
 
-                  {/* Preview the 2 Full Exams inside */}
-                  <div className="space-y-1.5 rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
+                  {/* Preview the years available */}
+                  <div className="space-y-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      2 Nguyên Đề Cuối Kỳ đã giải từng bước:
+                      Chọn năm học bên trong môn này:
                     </div>
-                    {s.exams.map((ex, idx) => (
-                      <div key={ex.id} className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                        <span className="font-bold text-blue-600 dark:text-sky-400">Đề {idx + 1}:</span>{' '}
-                        {ex.title.replace(/^Đề số \d+ — /, '')}
-                      </div>
-                    ))}
+                    <div className="flex flex-wrap gap-1.5">
+                      {s.yearSlots.map((slot) => (
+                        <span
+                          key={slot.folderKey}
+                          className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-bold ${
+                            slot.examId
+                              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                              : 'bg-slate-200/70 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                          }`}
+                        >
+                          {slot.year}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="font-mono text-[10px] text-slate-400">
+                      Folder dán PDF/Word: {s.uploadFolder}/
+                    </div>
                   </div>
                 </div>
 

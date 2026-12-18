@@ -6,6 +6,7 @@ export const oopData: SubjectData = {
   name: 'Lập trình Hướng đối tượng (OOP — C++)',
   shortName: 'OOP C++ (IT002)',
   tagline: 'Nguyên đề thi cuối kỳ chuẩn UIT + Giải thích C++ từng dòng từng ký tự để hiểu bản chất & viết mượt trên giấy',
+  uploadFolder: 'de-thi-goc/01-oop-it002',
   accent: {
     badgeBg: 'bg-violet-100 dark:bg-violet-950/60',
     badgeText: 'text-violet-700 dark:text-violet-300',
@@ -30,6 +31,50 @@ export const oopData: SubjectData = {
       'Câu 1 Trace code: Tạo Cha trước Con sau — Hủy Con trước Cha sau; Có `virtual` nhìn đối tượng thật (Con), không `virtual` nhìn kiểu con trỏ (Cha)!',
     ],
   },
+  yearSlots: [
+    {
+      year: '2025–2026',
+      folderKey: '2025-2026',
+      semester: 'HK2 · Mới nhất',
+      headline: 'Chờ bạn dán file PDF / Word đề gốc năm 2025–2026',
+      tags: ['Sẵn sàng nhận đề', 'Sẽ giải từng dòng C++'],
+      sourceNote: 'Dán file đề vào thư mục de-thi-goc/01-oop-it002/2025-2026/ rồi báo tôi cập nhật!',
+    },
+    {
+      year: '2024–2025',
+      folderKey: '2024-2025',
+      semester: 'HK2',
+      examId: 'oop-de-2',
+      headline: 'Bẫy thiếu virtual ~Base() · Class PhanSo (5 + a, ++a, a++) · Hệ thống Phòng Gym',
+      tags: ['Câu 1 Trace Destructor', 'Câu 2 friend operator+', 'Câu 3 Đa hình Gym'],
+      sourceNote: 'Đã có nguyên đề chuẩn form UIT + giải từng li từng tí (dán đề gốc vào folder nếu muốn thay thế)',
+    },
+    {
+      year: '2023–2024',
+      folderKey: '2023-2024',
+      semester: 'HK2',
+      examId: 'oop-de-1',
+      headline: 'Overload vs Override · Class IntArr mảng động (Rule of Three) · Quản lý Công ty',
+      tags: ['Câu 1 Virtual', 'Câu 2 IntArr Deep Copy', 'Câu 3 Công ty VP/SX'],
+      sourceNote: 'Đã có nguyên đề kinh điển UIT + giải chi tiết từng ký tự C++',
+    },
+    {
+      year: '2022–2023',
+      folderKey: '2022-2023',
+      semester: 'HK2',
+      headline: 'Chờ file PDF / Word đề gốc 2022–2023 (VD: CDate/CTime, Hệ thống OCEAN...)',
+      tags: ['Dán PDF/Word để bổ sung'],
+      sourceNote: 'Dán file đề vào de-thi-goc/01-oop-it002/2022-2023/ để tôi giải chi tiết đưa lên web.',
+    },
+    {
+      year: '2021–2022',
+      folderKey: '2021-2022',
+      semester: 'HK2',
+      headline: 'Chờ file PDF / Word đề gốc 2021–2022 (VD: Quản lý Ca sĩ / Nông trại...)',
+      tags: ['Dán PDF/Word để bổ sung'],
+      sourceNote: 'Dán file đề vào de-thi-goc/01-oop-it002/2021-2022/ để tôi giải chi tiết đưa lên web.',
+    },
+  ],
   exams: [
     {
       id: 'oop-de-1',

@@ -80,12 +80,23 @@ export interface ResourceLink {
   description: string;
 }
 
+export interface ExamYearSlot {
+  year: string; // e.g., "2024–2025"
+  folderKey: string; // e.g., "2024-2025"
+  semester: string;
+  examId?: string; // matches FullExamPaper.id if solved
+  headline: string;
+  tags: string[];
+  sourceNote: string;
+}
+
 export interface SubjectData {
   id: SubjectId;
   code: string;
   name: string;
   shortName: string;
   tagline: string;
+  uploadFolder: string; // e.g., "de-thi-goc/01-oop-it002"
   accent: {
     badgeBg: string;
     badgeText: string;
@@ -104,6 +115,7 @@ export interface SubjectData {
     targetHigh: string;
     goldenRules: string[];
   };
+  yearSlots: ExamYearSlot[];
   exams: FullExamPaper[];
   patterns: ExamPatternRule[];
   quizzes: QuizQuestion[];

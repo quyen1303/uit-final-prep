@@ -6,6 +6,7 @@ export const xstkData: SubjectData = {
   name: 'Xác suất Thống kê (MA005)',
   shortName: 'XSTK (MA005)',
   tagline: 'Nguyên đề thi cuối kỳ chuẩn UIT + Giải chi tiết từng phép tính, từng nút bấm Casio fx-580VN X & 5 bước kiểm định',
+  uploadFolder: 'de-thi-goc/03-xac-suat-thong-ke-ma005',
   accent: {
     badgeBg: 'bg-amber-100 dark:bg-amber-950/60',
     badgeText: 'text-amber-800 dark:text-amber-300',
@@ -30,6 +31,50 @@ export const xstkData: SubjectData = {
       'Hồi quy Casio `MENU 6 → 2 (y = a + bx)`: nhớ `b` là hệ số đứng trước $x$, kiểm tra ngược $\\hat{y}(\\bar{x}) = \\bar{y}$!',
     ],
   },
+  yearSlots: [
+    {
+      year: '2025–2026',
+      folderKey: '2025-2026',
+      semester: 'HK2 · Mới nhất',
+      headline: 'Chờ bạn dán file PDF / Word đề gốc năm 2025–2026',
+      tags: ['Sẵn sàng nhận đề', 'Giải chi tiết + Phím Casio'],
+      sourceNote: 'Dán file đề vào thư mục de-thi-goc/03-xac-suat-thong-ke-ma005/2025-2026/ rồi báo tôi cập nhật!',
+    },
+    {
+      year: '2024–2025',
+      folderKey: '2024-2025',
+      semester: 'HK2',
+      examId: 'xstk-de-2',
+      headline: 'Bảng rời rạc ô 0 · Mẫu nhỏ Student t (n=16) · Độ dài L=2ε · Kiểm định 1 phía trái · Hồi quy',
+      tags: ['Vector (X,Y)', 'Student t^(15)', 'Kiểm định 5 bước', 'Casio MENU 6→2'],
+      sourceNote: 'Đã có nguyên đề 4 câu chuẩn UIT + từng nút bấm Casio fx-580VN X',
+    },
+    {
+      year: '2023–2024',
+      folderKey: '2023-2024',
+      semester: 'HK2',
+      examId: 'xstk-de-1',
+      headline: 'Vector rời rạc & liên tục · Ước lượng tỷ lệ + Cỡ mẫu THÊM + Kiểm định 1 phía · Hồi quy',
+      tags: ['Bảng phân phối', 'Hàm mật độ c', 'Bẫy khảo sát THÊM', 'Hồi quy Casio'],
+      sourceNote: 'Đã có nguyên đề 4 câu kinh điển 3 chương cuối + giải từng li từng tí',
+    },
+    {
+      year: '2022–2023',
+      folderKey: '2022-2023',
+      semester: 'HK2',
+      headline: 'Chờ file PDF / Word đề gốc 2022–2023 (So sánh 2 tổng thể, Chi-square, Hồi quy...)',
+      tags: ['Dán PDF/Word để bổ sung'],
+      sourceNote: 'Dán file đề vào de-thi-goc/03-xac-suat-thong-ke-ma005/2022-2023/ để tôi giải chi tiết đưa lên web.',
+    },
+    {
+      year: '2021–2022',
+      folderKey: '2021-2022',
+      semester: 'HK2',
+      headline: 'Chờ file PDF / Word đề gốc 2021–2022 (Vector 2 chiều, Ước lượng, Kiểm định...)',
+      tags: ['Dán PDF/Word để bổ sung'],
+      sourceNote: 'Dán file đề vào de-thi-goc/03-xac-suat-thong-ke-ma005/2021-2022/ để tôi giải chi tiết đưa lên web.',
+    },
+  ],
   exams: [
     {
       id: 'xstk-de-1',
